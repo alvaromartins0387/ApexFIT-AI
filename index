@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApexFit • Treino 8 Semanas</title>
+  <!-- PWA Mobile Meta Tags -->
+  <meta name="theme-color" content="#090D16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexFit 8W" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            app: {
+              bg: '#090D16',
+              card: '#111827',
+              cardHover: '#172033',
+              border: '#1E293B',
+              blue: '#2563EB',
+              blueLight: '#38BDF8',
+              emerald: '#10B981',
+              emeraldDark: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #090D16;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #090D16; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Glassmorphism bottom nav & floating timer */
+    .glass-nav {
+      background: rgba(11, 16, 29, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .glass-pill {
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    /* Checkbox styling */
+    .set-check:checked {
+      background-color: #10B981;
+      border-color: #10B981;
+      background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+      background-size: 80% 80%;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    /* Safe area bottom padding */
+    .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/30">
+
+  <!-- Topo Fixo -->
+  <header class="sticky top-0 z-30 glass-nav border-t-0 border-b border-slate-800/80">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M7 6v12M17 6v12M7 12h10" />
+          </svg>
+        </div>
+      <!-- Botões de Backup JSON e Instalar/Baixar -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openInstallModal()" title="Instalar no Android &amp; Baixar Arquivos" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 hover:text-white border border-sky-500/40 transition active:scale-95 flex items-center gap-1.5 text-xs font-bold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12l-4-4m4 4l4-4M4 20h16" />
+          </svg>
+          <span class="hidden sm:inline">Instalar</span>
+        </button>
+        <button onclick="exportBackup()" title="Exportar Backup JSON" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/70 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+        </button>
+        <label title="Importar Backup JSON" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/70 transition cursor-pointer active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12" />
+          </svg>
+          <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main id="app-main" class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-32">
+
+    <!-- ABA 1: TREINO (HOJE) -->
+    <section id="tab-treino" class="space-y-4">
+      <!-- Seletor de Dia da Semana -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-2.5">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dia do Treino</span>
+          <span id="day-focus-badge" class="text-[11px] font-semibold text-sky-400">Ênfase Peitoral &amp; Remada</span>
+        </div>
+        <div id="day-selector" class="grid grid-cols-5 gap-1.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Seletor da Semana do Ciclo -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Semana do Ciclo</span>
+          <span id="week-rir-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-sky-300 border border-sky-500/30">RIR: 3</span>
+        </div>
+        <div id="week-selector" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- Renderizado via JS -->
+        </div>
+        <div id="week-guideline-box" class="mt-2.5 rounded-xl p-2.5 bg-slate-800/60 border border-slate-700/60 text-xs text-slate-300 leading-relaxed">
+          <!-- Diretriz da semana -->
+        </div>
+      </div>
+
+      <!-- Progresso rápido da sessão -->
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <h2 id="workout-title" class="text-lg font-bold text-white">Segunda • Superiores A</h2>
+          <p id="workout-progress-text" class="text-xs text-slate-400">0 de 0 séries concluídas</p>
+        </div>
+        <button onclick="resetCurrentDraft()" class="text-xs font-medium text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/60 transition">
+          Limpar
+        </button>
+      </div>
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="workout-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Lista de Exercícios -->
+      <div id="exercises-list" class="space-y-3.5">
+        <!-- Renderizado via JS -->
+      </div>
+
+      <!-- Anotação geral da sessão -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
+        <label for="session-note" class="block text-xs font-semibold text-slate-300 mb-1.5">Anotação Geral da Sessão</label>
+        <textarea id="session-note" rows="2" placeholder="Ex.: Dormi bem, energia alta, senti leve fadiga no ombro..." class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none px-3 py-2 text-sm text-white placeholder-slate-500" oninput="saveDraftSessionNote(this.value)"></textarea>
+      </div>
+
+      <!-- Botão Finalizar e Salvar Treino -->
+      <button onclick="finishAndSaveWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        Finalizar e Salvar Treino
+      </button>
+    </section>
+
+    <!-- ABA 2: CRONÔMETRO (DESCANSO) -->
+    <section id="tab-timer" class="hidden space-y-5">
+      <div class="text-center pt-2">
+        <h2 class="text-xl font-extrabold text-white">Cronômetro de Descanso</h2>
+        <p class="text-xs text-slate-400 mt-1">Controle seu tempo entre séries com alerta sonoro</p>
+      </div>
+
+      <!-- Display circular -->
+      <div class="relative mx-auto w-64 h-64 flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="98" stroke="#1E293B" stroke-width="12" fill="none" />
+          <circle id="timer-ring" cx="110" cy="110" r="98" stroke="url(#timerGrad)" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0" class="transition-all duration-500" />
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#10B981" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="timer-main-display" class="text-5xl font-extrabold tracking-tight text-white tabular-nums">01:30</span>
+          <span id="timer-label-display" class="text-xs font-medium text-sky-400 mt-2">Pronto para iniciar</span>
+        </div>
+      </div>
+
+      <!-- Presets Rápidos -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <button onclick="setTimerPreset(30)" class="py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white active:scale-95 transition">30s</button>
+        <button onclick="setTimerPreset(45)" class="py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white active:scale-95 transition">45s</button>
+        <button onclick="setTimerPreset(60)" class="py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white active:scale-95 transition">60s</button>
+        <button onclick="setTimerPreset(90)" class="py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white active:scale-95 transition">90s</button>
+        <button onclick="setTimerPreset(120)" class="py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white active:scale-95 transition">120s</button>
+        <button onclick="setTimerPreset(180)" class="py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white active:scale-95 transition">180s</button>
+      </div>
+
+      <!-- Ajuste Fino -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="adjustTimer(-15)" class="py-3 rounded-xl bg-slate-900 border border-slate-800 text-sm font-semibold text-slate-300 hover:text-white active:scale-95 transition">-15 segundos</button>
+        <button onclick="adjustTimer(15)" class="py-3 rounded-xl bg-slate-900 border border-slate-800 text-sm font-semibold text-slate-300 hover:text-white active:scale-95 transition">+15 segundos</button>
+      </div>
+
+      <!-- Controles Principais -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="timer-toggle-btn" onclick="toggleTimer()" class="py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-base shadow-lg shadow-blue-600/25 active:scale-95 transition">
+          Iniciar
+        </button>
+        <button onclick="resetTimer()" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-base border border-slate-700 active:scale-95 transition">
+          Zerar
+        </button>
+      </div>
+
+      <!-- Opção de som -->
+      <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <p class="text-sm font-semibold text-white">Alerta Sonoro e Vibração</p>
+          <p class="text-xs text-slate-400">Avisa automaticamente quando o descanso terminar</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="sound-toggle" class="sr-only peer" checked onchange="toggleSoundSetting(this.checked)" />
+          <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+        </label>
+      </div>
+    </section>
+
+    <!-- ABA 3: EVOLUÇÃO (CARGAS) -->
+    <section id="tab-evolucao" class="hidden space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-white">Evolução de Cargas</h2>
+        <p class="text-xs text-slate-400">Acompanhe sua progressão de força e volume total</p>
+      </div>
+
+      <!-- Filtro por exercício + Gráfico -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="exercise-filter" class="text-xs font-semibold text-slate-300">Filtrar Exercício</label>
+          <div class="flex gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+            <button id="metric-load-btn" onclick="setChartMetric('maxLoad')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white transition">Carga Máx</button>
+            <button id="metric-vol-btn" onclick="setChartMetric('volume')" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition">Volume</button>
+          </div>
+        </div>
+        <select id="exercise-filter" onchange="renderEvolutionChart()" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none px-3 py-2.5 text-sm text-white">
+          <!-- Opções via JS -->
+        </select>
+
+        <!-- Container Gráfico SVG -->
+        <div id="chart-container" class="w-full h-48 bg-slate-950/60 rounded-xl border border-slate-800/80 flex items-center justify-center p-2">
+          <p class="text-xs text-slate-500">Salve pelo menos 1 treino para ver o gráfico.</p>
+        </div>
+        <div id="chart-stats" class="grid grid-cols-3 gap-2 pt-1 hidden">
+          <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800 text-center">
+            <p class="text-[10px] text-slate-400 uppercase font-semibold">Inicial</p>
+            <p id="stat-first" class="text-sm font-bold text-white mt-0.5">-</p>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800 text-center">
+            <p class="text-[10px] text-slate-400 uppercase font-semibold">Atual</p>
+            <p id="stat-last" class="text-sm font-bold text-sky-400 mt-0.5">-</p>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800 text-center">
+            <p class="text-[10px] text-slate-400 uppercase font-semibold">Evolução</p>
+            <p id="stat-diff" class="text-sm font-bold text-emerald-400 mt-0.5">-</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Histórico cronológico -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-bold text-white">Histórico de Sessões</h3>
+          <span id="history-count" class="text-xs text-slate-400">0 sessões</span>
+        </div>
+        <div id="history-list" class="space-y-3">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: MEDIDAS & BIOIMPEDÂNCIA -->
+    <section id="tab-medidas" class="hidden space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-white">Medidas &amp; Bioimpedância</h2>
+        <p class="text-xs text-slate-400">Registre peso, composição corporal e circunferências</p>
+      </div>
+
+      <!-- Formulário -->
+      <form id="bio-form" onsubmit="saveMeasurement(event)" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-sky-400">Nova Avaliação</h3>
+          <input type="date" id="bio-date" required class="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-xs text-white focus:border-sky-500 focus:outline-none" />
+        </div>
+
+        <!-- Bioimpedância -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Peso (kg)</label>
+            <input type="number" step="0.1" id="bio-weight" placeholder="78.5" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">% Gordura Corporal</label>
+            <input type="number" step="0.1" id="bio-bf" placeholder="16.5" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Massa Muscular (kg)</label>
+            <input type="number" step="0.1" id="bio-muscle" placeholder="36.2" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Gordura Visceral</label>
+            <input type="number" step="0.5" id="bio-visceral" placeholder="6" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Taxa Metabólica Basal (kcal)</label>
+            <input type="number" id="bio-tmb" placeholder="1780" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-1 border-t border-slate-800">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Circunferências (cm)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Peito</label>
+              <input type="number" step="0.1" id="bio-chest" placeholder="100" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Cintura</label>
+              <input type="number" step="0.1" id="bio-waist" placeholder="82" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Quadril</label>
+              <input type="number" step="0.1" id="bio-hip" placeholder="98" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Braço D</label>
+              <input type="number" step="0.1" id="bio-armR" placeholder="36" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Braço E</label>
+              <input type="number" step="0.1" id="bio-armL" placeholder="35.8" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Panturrilha</label>
+              <input type="number" step="0.1" id="bio-calf" placeholder="38" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Coxa D</label>
+              <input type="number" step="0.1" id="bio-thighR" placeholder="58" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Coxa E</label>
+              <input type="number" step="0.1" id="bio-thighL" placeholder="57.8" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Anotações Gerais</label>
+          <textarea id="bio-notes" rows="2" placeholder="Protocolo de jejum, hidratação, dieta, observações da avaliação..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/20 active:scale-[0.99] transition">
+          Salvar Avaliação
+        </button>
+      </form>
+
+      <!-- Comparativo Mais Recente x Anterior -->
+      <div id="bio-compare-section" class="space-y-2.5">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- ABA 5: PLANO 8 SEMANAS -->
+    <section id="tab-plano" class="hidden space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-white">Plano de 8 Semanas</h2>
+        <p class="text-xs text-slate-400">Progressão dupla, controle de esforço (RIR) e deload</p>
+      </div>
+
+      <!-- Regras de Progressão Dupla -->
+      <div class="bg-gradient-to-br from-blue-950/60 to-slate-900 border border-sky-500/30 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-sky-300 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          Regras de Progressão Dupla
+        </h3>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">
+          <li><strong class="text-white">Passo 1 (Repetições):</strong> Mantenha a carga fixa até conseguir bater o teto da faixa de repetições em <em>todas</em> as séries com técnica limpa.</li>
+          <li><strong class="text-white">Passo 2 (Carga):</strong> Ao atingir o teto, aumente <strong class="text-emerald-400">2 a 5 kg</strong> nos exercícios de superiores e <strong class="text-emerald-400">5 a 10 kg</strong> nos de inferiores (ou o menor incremento disponível).</li>
+          <li><strong class="text-white">RIR (Repetições na Reserva):</strong> Número de repetições que você ainda conseguiria fazer com boa forma antes da falha. Protege articulações e melhora a recuperação.</li>
+        </ul>
+      </div>
+
+      <!-- Progressão para Core & Metabólico -->
+      <div class="bg-gradient-to-br from-amber-950/40 to-slate-900 border border-amber-500/35 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Progressão para Core &amp; Queima Metabólica
+        </h3>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">
+          <li><strong class="text-white">Pranchas e Finalizadores (Tempo):</strong> Evolua aumentando o tempo sob tensão em <strong class="text-amber-300">+5 a 10 segundos</strong> por série ou reduzindo o descanso em 5–10s.</li>
+          <li><strong class="text-white">Polia e Infra (Carga / Reps):</strong> Primeiro suba as repetições dentro da faixa alvo (ex.: 12 para 15 reps) com controle; depois aumente levemente a carga (cabo ou caneleira).</li>
+          <li><strong class="text-white">Peso Corporal:</strong> Nos exercícios sem carga externa, você pode registrar <strong class="text-emerald-400">0</strong> ou deixar o campo de carga vazio como <strong class="text-emerald-400">PC</strong>.</li>
+          <li><strong class="text-white">Semana 5 (Deload):</strong> Reduza para <strong class="text-amber-300">2 séries</strong> nos exercícios de core e mantenha intensidade moderada nos finalizadores metabólicos.</li>
+        </ul>
+      </div>
+
+      <!-- Lista das 8 Semanas -->
+      <div id="plan-weeks-list" class="space-y-2.5">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Cronômetro Flutuante (visível durante o treino quando ativo) -->
+  <div id="floating-timer" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md glass-pill rounded-2xl p-3 flex items-center justify-between gap-2 animate-slide-up">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p id="float-timer-display" class="text-lg font-extrabold text-white leading-none tabular-nums">01:30</p>
+        <p id="float-timer-label" class="text-[10px] text-sky-300 truncate mt-0.5">Descanso</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="adjustTimer(-15)" class="px-2 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200 active:scale-95">-15s</button>
+      <button onclick="adjustTimer(15)" class="px-2 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200 active:scale-95">+15s</button>
+      <button id="float-toggle-btn" onclick="toggleTimer()" class="p-2 rounded-lg bg-blue-600 text-white active:scale-95">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button onclick="stopAndHideFloatingTimer()" class="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Navegação Inferior Fixa -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-nav safe-pb">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+      <button onclick="switchTab('treino')" data-tab="treino" class="nav-btn flex flex-col items-center justify-center gap-1 text-sky-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M7 6v12M17 6v12M7 12h10"/></svg>
+        <span class="text-[10px] font-semibold">Treino</span>
+      </button>
+      <button onclick="switchTab('timer')" data-tab="timer" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-semibold">Timer</span>
+      </button>
+      <button onclick="switchTab('evolucao')" data-tab="evolucao" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span class="text-[10px] font-semibold">Evolução</span>
+      </button>
+      <button onclick="switchTab('medidas')" data-tab="medidas" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-semibold">Medidas</span>
+      </button>
+      <button onclick="switchTab('plano')" data-tab="plano" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-semibold">8 Sem</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-white text-xs font-semibold shadow-2xl">
+    Mensagem
+  </div>
+
+  <!-- Modal: Instalar no Android & Baixar Arquivos -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="closeInstallModal(event)">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-3xl p-5 space-y-4 shadow-2xl animate-slide-up" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Android • PWA Pronto</span>
+          <h3 class="text-lg font-extrabold text-white mt-1">Instalar &amp; Baixar Arquivos</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Use como aplicativo no celular ou baixe o pacote completo.</p>
+        </div>
+        <button onclick="closeInstallModal()" aria-label="Fechar" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Status do ambiente -->
+      <div id="pwa-env-status" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 text-xs text-slate-300 leading-relaxed">
+        Verificando suporte de instalação...
+      </div>
+
+      <!-- Botão Instalar no Android -->
+      <button id="android-install-btn" onclick="triggerAndroidInstall()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+        Instalar no Android
+      </button>
+
+      <!-- Pacote ZIP -->
+      <button onclick="downloadPackageZip()" class="w-full py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Baixar Pacote Pronto (ZIP)
+      </button>
+
+      <!-- Downloads individuais -->
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ou baixe individualmente</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="downloadIndividualFile('manifest')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">manifest.json</button>
+          <button onclick="downloadIndividualFile('sw')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">sw.js</button>
+          <button onclick="downloadIndividualFile('icon192')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">icon-192.png</button>
+          <button onclick="downloadIndividualFile('icon512')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">icon-512.png</button>
+        </div>
+      </div>
+
+      <!-- Guia super curto de 2 passos -->
+      <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs text-slate-300">
+        <p class="font-bold text-sky-400">Como colocar no celular (2 passos):</p>
+        <p><strong class="text-white">1.</strong> Se já abriu por link seguro (HTTPS), toque em <strong>Instalar no Android</strong> (ou no menu ⋮ do Chrome → <em>Instalar aplicativo</em>).</p>
+        <p><strong class="text-white">2.</strong> Se abriu pelo arquivo local, baixe o <strong>ZIP</strong>, envie os arquivos para uma hospedagem gratuita (como Netlify Drop ou GitHub Pages) e abra o link no Chrome do Android para instalar.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Principal -->
+  <script>
+    // =========================================================================
+    // DADOS DO PROGRAMA (8 Semanas + Todos os Exercícios e Instruções)
+    // =========================================================================
+    const WEEKS_PLAN = [
+      { week: 1, focus: 'Adaptação & Base', rir: '3 RIR', volume: 'Padrão base (3–4 séries)', isDeload: false, desc: 'Estabeleça cargas iniciais confortáveis e técnica irrepreensível em todos os exercícios.' },
+      { week: 2, focus: 'Consolidação', rir: '2–3 RIR', volume: 'Padrão base', isDeload: false, desc: 'Suba 1 a 2 repetições nos exercícios onde sobrou folga na semana 1.' },
+      { week: 3, focus: 'Acúmulo de Carga', rir: '2 RIR', volume: 'Base + 1 série em ponto fraco', isDeload: false, desc: 'Aplique aumento de carga onde bateu o topo da faixa de repetições.' },
+      { week: 4, focus: 'Pico de Acúmulo', rir: '1–2 RIR', volume: 'Base + 1 série (opcional)', isDeload: false, desc: 'Aperte o controle excêntrico (descida) e mantenha a progressão limpa.' },
+      { week: 5, focus: 'Deload (Recuperação)', rir: '3–4 RIR', volume: 'Reduza ~35–40% das séries', isDeload: true, desc: 'ALERTA DELOAD: Faça ~2 séries por exercício mantendo 75–85% da carga, sem chegar perto da falha.' },
+      { week: 6, focus: 'Re-aceleração', rir: '2 RIR', volume: 'Padrão base', isDeload: false, desc: 'Retorne ao volume cheio com foco em superar as marcas pré-deload.' },
+      { week: 7, focus: 'Sobrecarga Progressiva', rir: '1–2 RIR', volume: 'Base + 1 série em ponto fraco', isDeload: false, desc: 'Busque o topo da faixa de repetições e novos incrementos de carga.' },
+      { week: 8, focus: 'Consolidação do Bloco', rir: '1–2 RIR', volume: 'Padrão base', isDeload: false, desc: 'Consolide as maiores cargas com execução limpa (última série até 1 RIR).' }
+    ];
+
+    const WORKOUTS = {
+      seg: {
+        short: 'SEG',
+        title: 'Segunda • Superiores A',
+        focus: 'Ênfase Peitoral & Remada',
+        exercises: [
+          {
+            id: 'supino_inc_halteres',
+            name: 'Supino inclinado com halteres ou máquina',
+            sets: 4, reps: '8-12', rest: 150,
+            how: 'Ajuste o banco em 30° a 45°. Apoie bem os pés no chão, retraia as escápulas e desça os halteres de forma controlada até a linha superior do peitoral. Empurre para cima sem bater os pesos no topo.',
+            posture: 'Peito estufado, lombar levemente arqueada de forma natural e punhos alinhados.',
+            errors: 'Abrir demais os cotovelos (90°), quicar no peito ou tirar os ombros do banco ao empurrar.'
+          },
+          {
+            id: 'remada_maquina',
+            name: 'Remada na máquina com apoio no peito ou remada baixa',
+            sets: 4, reps: '8-12', rest: 150,
+            how: 'Apoie firmemente o tronco no encosto (ou mantenha coluna neutra na baixa). Puxe os cotovelos para trás pensando em aproximar as escápulas. Segure 1 segundo na contração e volte alongando bem.',
+            posture: 'Coluna reta, ombros longe das orelhas e olhar voltado para frente.',
+            errors: 'Usar impulso do tronco (roubar) ou encolher os ombros (ativando trapézio demais).'
+          },
+          {
+            id: 'crucifixo_maquina',
+            name: 'Crucifixo na máquina (peck deck) ou polia',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Mantenha os braços levemente flexionados durante todo o movimento. Aproxime as mãos à frente do peitoral contraindo forte, depois retorne devagar até sentir o alongamento seguro do peito.',
+            posture: 'Escápulas coladas no banco e cotovelos na altura do meio do peitoral.',
+            errors: 'Flexionar demais os cotovelos transformando em supino ou ir rápido demais na volta.'
+          },
+          {
+            id: 'desenvolvimento_maquina',
+            name: 'Desenvolvimento na máquina ou halteres',
+            sets: 3, reps: '8-12', rest: 105,
+            how: 'Com o encosto ligeiramente inclinado (75°–80°), empurre a carga acima da cabeça até quase estender totalmente os cotovelos. Desça com controle até a altura das orelhas/queixo.',
+            posture: 'Abdômen travado e costas totalmente apoiadas no encosto.',
+            errors: 'Arquear excessivamente a lombar para compensar a carga pesada.'
+          },
+          {
+            id: 'elevacao_lateral',
+            name: 'Elevação lateral com halteres ou cabo',
+            sets: 3, reps: '12-15', rest: 75,
+            how: 'Eleve os braços lateralmente (em um ângulo leve de 15° à frente do corpo) até a altura dos ombros. Pause brevemente no topo e desça em 2 segundos mantendo tensão constante.',
+            posture: 'Tronco firme, joelhos destravados e cotovelos levemente flexionados.',
+            errors: 'Dar tranco com o quadril, subir acima da linha dos ombros ou girar o polegar para baixo.'
+          },
+          {
+            id: 'rosca_direta',
+            name: 'Rosca direta (barra ou polia)',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Segure a barra/pegador com os cotovelos fixos ao lado do corpo. Flexione os braços levando a carga em direção aos ombros, aperte o bíceps no topo e desça completamente.',
+            posture: 'Ombros para trás, abdômen firme e joelhos levemente flexionados.',
+            errors: 'Balançar a lombar para trás ou projetar os cotovelos muito para frente.'
+          },
+          {
+            id: 'triceps_pulley',
+            name: 'Tríceps pulley',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Mantenha os cotovelos travados ao lado das costelas. Estenda os braços completamente empurrando a barra ou corda para baixo. Volte devagar até o antebraço passar de 90°.',
+            posture: 'Tronco levemente inclinado à frente para melhor estabilidade.',
+            errors: 'Abrir os cotovelos para fora ou mexer os ombros durante a repetição.'
+          },
+          {
+            id: 'prancha_abdominal',
+            name: 'Prancha Abdominal (Plank)',
+            sets: 3, reps: '45-60s', rest: 45,
+            isCore: true, isTimeBased: true, group: 'Core • Reto Abdominal / Estabilidade',
+            how: 'Cotovelos abaixo dos ombros, glúteos e abdômen firmes, coluna neutra sem deixar o quadril cair ou subir demais.',
+            posture: 'Olhar voltado para o chão entre os antebraços, ombros empurrando o solo.',
+            errors: 'Prender a respiração ou arquear a lombar.'
+          },
+          {
+            id: 'abdominal_infra_paralela',
+            name: 'Abdominal Infra na Paralela / Barra (Elevação de Joelhos)',
+            sets: 3, reps: '12-15', rest: 60,
+            isCore: true, group: 'Core • Infra',
+            how: 'Controle a subida levando os joelhos em direção ao peito com leve retroversão pélvica e desça devagar sem balançar o corpo.',
+            posture: 'Costas apoiadas (ou tronco estável na barra) e ombros longe das orelhas.',
+            errors: 'Usar impulso das pernas ou subir apenas o quadril sem contrair o abdômen.'
+          },
+          {
+            id: 'mountain_climber',
+            name: 'Finalizador Metabólico: Mountain Climber (Alpinista)',
+            sets: 3, reps: '30-40s', rest: 45,
+            isCore: true, isTimeBased: true, isMetabolic: true, group: 'Core • Queima Calórica',
+            how: 'Em posição de prancha alta, traga os joelhos alternadamente em direção ao peito em ritmo acelerado mantendo o quadril estável e o tronco firme.',
+            posture: 'Mãos alinhadas abaixo dos ombros e abdômen travado.',
+            errors: 'Subir demais o quadril ou perder o ritmo da respiração.'
+          }
+        ]
+      },
+      ter: {
+        short: 'TER',
+        title: 'Terça • Inferiores A',
+        focus: 'Ênfase Quadríceps',
+        exercises: [
+          {
+            id: 'agachamento',
+            name: 'Agachamento no Smith, hack ou livre',
+            sets: 4, reps: '8-12', rest: 180,
+            how: 'Inicie o movimento flexionando joelhos e quadril ao mesmo tempo. Desça de forma controlada até a profundidade confortável (quadril próximo da linha do joelho ou abaixo). Empurre o chão com o pé inteiro para subir.',
+            posture: 'Coluna neutra, peito aberto, abdômen contraído (bracing) e joelhos acompanhando a ponta dos pés.',
+            errors: 'Deixar os joelhos caírem para dentro (valgo) ou tirar o calcanhar do chão.'
+          },
+          {
+            id: 'leg_press',
+            name: 'Leg press 45° ou horizontal',
+            sets: 3, reps: '10-12', rest: 120,
+            how: 'Posicione os pés na largura dos ombros. Destrave e desça a plataforma lentamente até a maior amplitude sem tirar o quadril ou a lombar do banco. Empurre sem travar os joelhos no topo.',
+            posture: 'Lombar e glúteos 100% colados no assento durante todo o exercício.',
+            errors: 'Tirar o bumbum do banco no fundo ou hiperestender os joelhos no final.'
+          },
+          {
+            id: 'cadeira_extensora',
+            name: 'Cadeira extensora',
+            sets: 3, reps: '12-15', rest: 75,
+            how: 'Ajuste o encosto para que a parte de trás do joelho fique alinhada ao eixo da máquina. Estenda as pernas até o topo, segure 1 segundo contraindo o quadríceps e desça devagar.',
+            posture: 'Mãos firmes nos pegadores laterais e quadril fixo no banco.',
+            errors: 'Chutar o peso usando impulso ou soltar a carga de uma vez na descida.'
+          },
+          {
+            id: 'flexora_ter',
+            name: 'Mesa ou cadeira flexora',
+            sets: 3, reps: '10-12', rest: 75,
+            how: 'Alinhe o rolo acima do calcanhar. Flexione os joelhos trazendo a carga com controle até o final da amplitude, contraia bem o posterior e retorne sem soltar o peso.',
+            posture: 'Quadril bem apoiado no assento/almofada, sem levantar na força.',
+            errors: 'Encolher a lombar ou deixar o corpo balançar durante a execução.'
+          },
+          {
+            id: 'panturrilha_pe',
+            name: 'Panturrilha em pé no leg press ou máquina',
+            sets: 4, reps: '10-15', rest: 75,
+            how: 'Desça o calcanhar até o alongamento máximo e faça 1 segundo de pausa embaixo. Suba na ponta dos pés o mais alto possível e segure 1 segundo no topo.',
+            posture: 'Joelhos quase totalmente estendidos e corpo alinhado.',
+            errors: 'Fazer repetições curtas e rápidas quicando no tendão de Aquiles.'
+          }
+        ]
+      },
+      qua: {
+        short: 'QUA',
+        title: 'Quarta • Superiores B',
+        focus: 'Ênfase Costas & Ombros',
+        exercises: [
+          {
+            id: 'puxada_alta',
+            name: 'Puxada alta (pulldown) aberta ou neutra / barra fixa',
+            sets: 4, reps: '8-12', rest: 150,
+            how: 'Comece deprimindo as escápulas (ombros para baixo). Puxe o pegador em direção à parte superior do peito levando os cotovelos para baixo. Retorne alongando totalmente as dorsais.',
+            posture: 'Peito estufado e tronco levemente inclinado para trás (10°–15°).',
+            errors: 'Jogar o corpo muito para trás para puxar ou puxar apenas com a força dos braços.'
+          },
+          {
+            id: 'supino_reto',
+            name: 'Supino reto na máquina ou com halteres',
+            sets: 3, reps: '8-12', rest: 120,
+            how: 'Desça a carga na linha do meio do peitoral com cotovelos em ~45°–60° em relação ao tronco. Empurre de forma explosiva porém controlada até a extensão completa sem perder a postura das escápulas.',
+            posture: 'Escápulas aduzidas no banco e pés firmes no chão.',
+            errors: 'Tirar os ombros do banco no final ou descer sem controle.'
+          },
+          {
+            id: 'remada_unilateral',
+            name: 'Remada unilateral com halteres ou máquina',
+            sets: 3, reps: '10-12', rest: 105,
+            how: 'Apoie bem a mão e o joelho (ou peito na máquina). Puxe o halter em direção ao bolso do quadril, mantendo o cotovelo próximo ao corpo. Desça alongando bem a dorsal.',
+            posture: 'Coluna paralela e neutra, sem girar o tronco.',
+            errors: 'Rotacionar demais o tronco para subir o peso ou puxar para o ombro em vez do quadril.'
+          },
+          {
+            id: 'elevacao_lateral_polia',
+            name: 'Elevação lateral na polia ou máquina',
+            sets: 4, reps: '12-15', rest: 75,
+            how: 'Com o cabo na altura do punho/coxa, puxe lateralmente até a altura do ombro mantendo tensão contínua. Desça em controle até a mão cruzar levemente à frente do corpo.',
+            posture: 'Tronco estável e ombros relaxados para baixo.',
+            errors: 'Girar o tronco para ajudar a subir o cabo ou encolher o trapézio.'
+          },
+          {
+            id: 'crucifixo_inverso',
+            name: 'Crucifixo inverso (posterior de ombro)',
+            sets: 3, reps: '12-15', rest: 75,
+            how: 'No voador inverso ou com halteres inclinado, afaste os braços lateralmente focando na parte de trás dos ombros. Pause brevemente quando os braços estiverem alinhados ao tronco.',
+            posture: 'Coluna firme, cotovelos levemente flexionados e altura constante.',
+            errors: 'Usar impulso da lombar ou juntar demais as escápulas tirando o foco do deltoide posterior.'
+          },
+          {
+            id: 'rosca_martelo',
+            name: 'Rosca martelo ou rosca inclinada',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Na martelo, mantenha as palmas voltadas uma para a outra (pegada neutra). Flexione os cotovelos levando os halteres até os ombros e desça estendendo completamente.',
+            posture: 'Cotovelos fixos ao lado do tronco e ombros imóveis.',
+            errors: 'Usar embalo do quadril ou encurtar a amplitude na descida.'
+          },
+          {
+            id: 'triceps_testa',
+            name: 'Tríceps testa ou corda',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Com os cotovelos apontados para cima/frente, flexione apenas o antebraço levando o peso até a linha da testa ou atrás da cabeça. Estenda de volta contraindo forte o tríceps.',
+            posture: 'Braços fixos e estabilidade total de ombros.',
+            errors: 'Abrir excessivamente os cotovelos ou descer a carga direto na direção do peito.'
+          },
+          {
+            id: 'prancha_lateral',
+            name: 'Prancha Lateral (Side Plank)',
+            sets: 3, reps: '30-45s/lado', rest: 45,
+            isCore: true, isTimeBased: true, group: 'Core • Oblíquos',
+            how: 'Apoio no antebraço, corpo totalmente alinhado dos pés à cabeça, elevando o quadril e contraindo o abdômen lateral.',
+            posture: 'Cotovelo exatamente abaixo do ombro e pescoço neutro.',
+            errors: 'Deixar o quadril cair em direção ao chão ou girar o tronco para frente.'
+          },
+          {
+            id: 'woodchopper_cabo',
+            name: 'Woodchopper no Cabo (Lenhador / Rotação de Tronco)',
+            sets: 3, reps: '12-15/lado', rest: 60,
+            isCore: true, group: 'Core • Oblíquos / Rotação',
+            how: 'Puxe a polia na diagonal controlando a rotação pelo abdômen (não pelos braços), com pés firmes e leve giro do quadril.',
+            posture: 'Coluna alta, braços quase estendidos e base dos pés estável.',
+            errors: 'Puxar apenas com a força dos ombros ou perder o controle na volta do cabo.'
+          },
+          {
+            id: 'prancha_toque_ombro_jack',
+            name: 'Finalizador Metabólico: Prancha com Toque no Ombro + Jumping Jack',
+            sets: 3, reps: '40s', rest: 45,
+            isCore: true, isTimeBased: true, isMetabolic: true, group: 'Core • Queima Calórica',
+            how: 'Em prancha alta, toque o ombro oposto sem girar o quadril (ou execute corrida estacionária com joelhos altos / High Knees para elevar a frequência cardíaca).',
+            posture: 'Pés levemente afastados na prancha para maior estabilidade do quadril.',
+            errors: 'Balançar demais o quadril para os lados durante os toques no ombro.'
+          }
+        ]
+      },
+      qui: {
+        short: 'QUI',
+        title: 'Quinta • Inferiores B',
+        focus: 'Ênfase Posterior & Glúteos',
+        exercises: [
+          {
+            id: 'rdl',
+            name: 'Levantamento terra romeno (RDL) com halteres ou barra',
+            sets: 4, reps: '8-12', rest: 180,
+            how: 'Com joelhos levemente flexionados (fixos), empurre o quadril para trás deslizando a carga rente às coxas até sentir um ótimo alongamento nos posteriores. Suba contraindo os glúteos.',
+            posture: 'Coluna completamente neutra (nunca arredondada) e olhar acompanhando o tronco.',
+            errors: 'Flexionar demais os joelhos (virando agachamento) ou arredondar a lombar.'
+          },
+          {
+            id: 'flexora_qui',
+            name: 'Cadeira ou mesa flexora',
+            sets: 4, reps: '10-15', rest: 75,
+            how: 'Foque em uma descida bem lenta (2 a 3 segundos) para maximizar a tensão nos isquiotibiais. Puxe firme até o final da amplitude e mantenha o quadril travado.',
+            posture: 'Costas apoiadas e abdômen firme.',
+            errors: 'Quicar no final do movimento ou levantar o quadril.'
+          },
+          {
+            id: 'afundo_passada',
+            name: 'Afundo ou passada (halteres ou Smith)',
+            sets: 3, reps: '8-12/perna', rest: 105,
+            how: 'Dê um passo firme e desça o joelho traseiro em direção ao chão até próximo de 90° em ambas as pernas. Empurre o chão com o calcanhar da perna da frente para subir.',
+            posture: 'Tronco levemente inclinado à frente para mais glúteo, ou mais ereto para mais quadríceps.',
+            errors: 'Deixar o joelho da frente cair para dentro ou perder o equilíbrio por passo estreito demais.'
+          },
+          {
+            id: 'elevacao_pelvica',
+            name: 'Elevação pélvica (hip thrust) ou abdutora',
+            sets: 3, reps: '12-15', rest: 75,
+            how: 'Apoie a região abaixo das escápulas no banco. Empurre o quadril para cima até formar uma linha reta dos ombros aos joelhos, segurando 1 segundo de contração máxima de glúteos.',
+            posture: 'Queixo levemente recolhido ao peito e costelas fechadas no topo.',
+            errors: 'Hiperestender a lombar no topo ou posicionar os pés longe demais.'
+          },
+          {
+            id: 'panturrilha_sentada',
+            name: 'Panturrilha sentada ou em pé (variação)',
+            sets: 4, reps: '12-15', rest: 75,
+            how: 'Amplitude completa em cada repetição: desça alongando bem o calcanhar e suba até contrair totalmente a panturrilha, sem pressa.',
+            posture: 'Tronco estável e apoio firme na ponta dos pés.',
+            errors: 'Movimentos curtos e acelerados.'
+          }
+        ]
+      },
+      sex: {
+        short: 'SEX',
+        title: 'Sexta • Superiores C',
+        focus: 'Equilíbrio, Ombros & Braços',
+        exercises: [
+          {
+            id: 'supino_inc_maq_sex',
+            name: 'Supino inclinado na máquina ou paralelas assistidas',
+            sets: 3, reps: '8-12', rest: 120,
+            how: 'Mantenha consistência técnica no fim da semana. Desça controlado até o alongamento confortável e empurre com força constante sem perder o apoio das escápulas.',
+            posture: 'Peito aberto e ombros para baixo.',
+            errors: 'Encurtar a amplitude para colocar mais carga.'
+          },
+          {
+            id: 'remada_baixa_sex',
+            name: 'Remada baixa ou puxada neutra na máquina',
+            sets: 3, reps: '10-12', rest: 105,
+            how: 'Faça uma pausa firme de 1 segundo na contração máxima aproximando as escápulas. Controle o retorno alongando toda a musculatura das costas.',
+            posture: 'Coluna neutra e peito alto.',
+            errors: 'Usar balanço de tronco para puxar.'
+          },
+          {
+            id: 'desenv_lateral_sex',
+            name: 'Desenvolvimento lateral com halteres / cabo',
+            sets: 4, reps: '12-20', rest: 75,
+            how: 'Séries mais altas para volume metabólico nos deltoides laterais. Mantenha tensão contínua evitando descansar com os braços colados no corpo embaixo.',
+            posture: 'Tronco reto e movimento fluido.',
+            errors: 'Usar impulso ou encolher o trapézio.'
+          },
+          {
+            id: 'rosca_scott',
+            name: 'Rosca Scott ou cabo',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Apoie bem as axilas e a parte posterior dos braços no banco Scott. Desça com controle quase até a extensão total (sem forçar demais a articulação) e suba contraindo forte o bíceps.',
+            posture: 'Ombros firmes e tronco colado ao banco.',
+            errors: 'Tirar os cotovelos da almofada ou soltar a descida rápido demais.'
+          },
+          {
+            id: 'triceps_acima_cabeca',
+            name: 'Tríceps extensão acima da cabeça',
+            sets: 3, reps: '10-15', rest: 75,
+            how: 'Com corda na polia ou halter, mantenha os cotovelos próximos à cabeça apontando para cima. Alongue bem a cabeça longa do tríceps atrás da cabeça e estenda totalmente à frente.',
+            posture: 'Abdômen contraído para não arquear a lombar.',
+            errors: 'Abrir demais os cotovelos ou usar impulso do tronco.'
+          },
+          {
+            id: 'abdominal_supra_polia',
+            name: 'Abdominal Supra na Polia (Cable Crunch)',
+            sets: 3, reps: '12-15', rest: 60,
+            isCore: true, group: 'Core • Reto Abdominal com Carga',
+            how: 'Ajoelhado com a corda próxima à cabeça, flexione a coluna aproximando as costelas da pelve (não puxe com os braços nem sente nos calcanhares).',
+            posture: 'Quadril fixo acima dos joelhos e mãos firmes ao lado da cabeça.',
+            errors: 'Usar o peso do quadril para descer ou puxar a corda com os braços.'
+          },
+          {
+            id: 'abdominal_bicicleta',
+            name: 'Abdominal Bicicleta (Bicycle Crunch)',
+            sets: 3, reps: '20 totais (10/lado)', rest: 45,
+            isCore: true, group: 'Core • Oblíquos & Infra',
+            how: 'Movimento controlado alternando cotovelo e joelho opostos, estendendo bem a outra perna sem puxar o pescoço com as mãos.',
+            posture: 'Lombar pressionada contra o colchonete durante toda a execução.',
+            errors: 'Fazer rápido demais sem rotação real do tronco ou forçar a cervical.'
+          },
+          {
+            id: 'burpee_polichinelo_hiit',
+            name: 'Finalizador Metabólico: Burpee ou Polichinelo (HIIT Curto)',
+            sets: 3, reps: '30-45s', rest: 60,
+            isCore: true, isTimeBased: true, isMetabolic: true, group: 'Core • Queima Calórica',
+            how: 'Execute em ritmo intenso e controlado para maximizar o gasto energético ao final da semana de treino.',
+            posture: 'Aterrissagem suave nos pés e abdômen firme ao descer na prancha do burpee.',
+            errors: 'Deixar a lombar despencar na transição para o solo ou sacrificar a respiração.'
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'apexfit_8w_state_v1';
+
+    let state = {
+      activeTab: 'treino',
+      selectedDay: getInitialDay(),
+      selectedWeek: 1,
+      soundEnabled: true,
+      drafts: {}, // drafts[dayKey] = { note: '', exercises: { exId: { note: '', sets: [{load, reps, done}] } } }
+      history: [], // [{ id, date, dayKey, dayTitle, week, note, exercises: [...] }]
+      measurements: [] // [{ id, date, weight, bf, muscle, visceral, tmb, chest, waist, hip, armR, armL, thighR, thighL, calf, notes }]
+    };
+
+    // Estado do Cronômetro
+    let timer = {
+      total: 90,
+      remaining: 90,
+      running: false,
+      intervalId: null,
+      label: 'Descanso'
+    };
+
+    let chartMetric = 'maxLoad';
+
+    function getInitialDay() {
+      const d = new Date().getDay(); // 0 dom, 1 seg...
+      if (d === 2) return 'ter';
+      if (d === 3) return 'qua';
+      if (d === 4) return 'qui';
+      if (d === 5) return 'sex';
+      return 'seg';
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA LOCAL (localStorage) & BACKUP JSON
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(state, parsed);
+        }
+      } catch (e) {
+        console.error('Erro ao carregar dados:', e);
+      }
+      document.getElementById('sound-toggle').checked = state.soundEnabled !== false;
+      document.getElementById('bio-date').value = new Date().toISOString().split('T')[0];
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar dados:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `apexfit-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            state = Object.assign(state, imported);
+            persistState();
+            renderAll();
+            showToast('Backup importado com sucesso!');
+          }
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO DE ABAS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['treino', 'timer', 'evolucao', 'medidas', 'plano'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-sky-400', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      if (tab === 'evolucao') {
+        populateExerciseFilter();
+        renderEvolutionChart();
+        renderHistoryList();
+      } else if (tab === 'medidas') {
+        renderMeasurements();
+      } else if (tab === 'plano') {
+        renderPlanWeeks();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // ABA 1: TREINO (HOJE)
+    // =========================================================================
+    function getDraftForDay(dayKey) {
+      if (!state.drafts[dayKey]) {
+        state.drafts[dayKey] = { note: '', exercises: {} };
+      }
+      if (!state.drafts[dayKey].exercises) {
+        state.drafts[dayKey].exercises = {};
+      }
+      // Garante compatibilidade mesclando novos exercícios de Core sem apagar os já existentes
+      WORKOUTS[dayKey].exercises.forEach(ex => {
+        if (!state.drafts[dayKey].exercises[ex.id]) {
+          state.drafts[dayKey].exercises[ex.id] = {
+            note: '',
+            sets: Array.from({ length: ex.sets }, () => ({ load: '', reps: '', done: false }))
+          };
+        }
+      });
+      return state.drafts[dayKey];
+    }
+
+    function selectDay(dayKey) {
+      state.selectedDay = dayKey;
+      persistState();
+      renderWorkoutTab();
+    }
+
+    function selectWeek(weekNum) {
+      state.selectedWeek = weekNum;
+      persistState();
+      renderWorkoutTab();
+    }
+
+    function renderWorkoutTab() {
+      // Seletor de dias
+      const daySel = document.getElementById('day-selector');
+      daySel.innerHTML = Object.keys(WORKOUTS).map(k => {
+        const active = k === state.selectedDay;
+        return `<button onclick="selectDay('${k}')" class="py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'bg-slate-800/70 text-slate-400 hover:text-white'}">${WORKOUTS[k].short}</button>`;
+      }).join('');
+
+      // Seletor de semanas
+      const weekSel = document.getElementById('week-selector');
+      weekSel.innerHTML = WEEKS_PLAN.map(w => {
+        const active = w.week === state.selectedWeek;
+        const deloadStyle = w.isDeload
+          ? (active ? 'bg-amber-500 text-slate-950 font-extrabold' : 'bg-amber-500/15 text-amber-300 border border-amber-500/40')
+          : (active ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-800/70 text-slate-300 border border-slate-700/60');
+        return `<button onclick="selectWeek(${w.week})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${deloadStyle}">S${w.week}${w.isDeload ? ' ⚡' : ''}</button>`;
+      }).join('');
+
+      const weekObj = WEEKS_PLAN.find(w => w.week === state.selectedWeek) || WEEKS_PLAN[0];
+      const badge = document.getElementById('week-rir-badge');
+      badge.textContent = `RIR: ${weekObj.rir}`;
+      badge.className = weekObj.isDeload
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-sky-300 border border-sky-500/30';
+
+      const gBox = document.getElementById('week-guideline-box');
+      if (weekObj.isDeload) {
+        gBox.className = 'mt-2.5 rounded-xl p-2.5 bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200 leading-relaxed';
+        gBox.innerHTML = `<strong class="text-amber-300">Semana ${weekObj.week} — ${weekObj.focus}:</strong> ${weekObj.desc} <span class="block mt-1 font-semibold">Volume: ${weekObj.volume}</span>`;
+      } else {
+        gBox.className = 'mt-2.5 rounded-xl p-2.5 bg-slate-800/60 border border-slate-700/60 text-xs text-slate-300 leading-relaxed';
+        gBox.innerHTML = `<strong class="text-white">Semana ${weekObj.week} — ${weekObj.focus}:</strong> ${weekObj.desc} <span class="block mt-1 text-emerald-400 font-semibold">Volume: ${weekObj.volume}</span>`;
+      }
+
+      // Cabeçalho do treino
+      const w = WORKOUTS[state.selectedDay];
+      document.getElementById('day-focus-badge').textContent = w.focus;
+      document.getElementById('workout-title').textContent = w.title;
+
+      const draft = getDraftForDay(state.selectedDay);
+      document.getElementById('session-note').value = draft.note || '';
+
+      // Renderizar exercícios
+      const list = document.getElementById('exercises-list');
+      list.innerHTML = w.exercises.map((ex, idx) => {
+        const exDraft = draft.exercises[ex.id];
+        const loadPlaceholder = ex.isCore ? 'PC / 0' : 'kg';
+        const repsPlaceholder = ex.isTimeBased ? 'seg' : 'reps';
+        const setsRows = exDraft.sets.map((s, sIdx) => `
+          <div class="grid grid-cols-12 gap-2 items-center py-1">
+            <div class="col-span-2 text-center text-xs font-bold text-slate-400">${sIdx + 1}ª</div>
+            <div class="col-span-4">
+              <input type="number" step="0.5" placeholder="${loadPlaceholder}" value="${s.load}"
+                oninput="updateSetField('${ex.id}', ${sIdx}, 'load', this.value)"
+                class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none px-2 py-2 text-sm text-center text-white font-semibold" />
+            </div>
+            <div class="col-span-4">
+              <input type="number" placeholder="${repsPlaceholder}" value="${s.reps}"
+                oninput="updateSetField('${ex.id}', ${sIdx}, 'reps', this.value)"
+                class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none px-2 py-2 text-sm text-center text-white font-semibold" />
+            </div>
+            <div class="col-span-2 flex justify-center">
+              <input type="checkbox" ${s.done ? 'checked' : ''}
+                onchange="toggleSetDone('${ex.id}', ${sIdx}, this.checked)"
+                class="set-check appearance-none w-7 h-7 rounded-lg border-2 border-slate-600 bg-slate-950 cursor-pointer transition" />
+            </div>
+          </div>
+        `).join('');
+
+        const cardBorder = ex.isCore
+          ? 'border-amber-500/40 bg-gradient-to-br from-amber-950/20 to-slate-900/90'
+          : 'border-slate-800 bg-slate-900/80';
+
+        const headerBadge = ex.isCore
+          ? `<div class="flex flex-wrap items-center gap-1.5">
+               <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">CORE &amp; QUEIMA</span>
+               ${ex.group ? `<span class="text-[10px] font-semibold text-emerald-400">${ex.group}</span>` : ''}
+             </div>`
+          : `<span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Exercício ${idx + 1}</span>`;
+
+        const repsHeaderLabel = ex.isTimeBased ? 'Tempo (s)' : 'Reps';
+        const loadHeaderLabel = ex.isCore ? 'Carga (PC)' : 'Carga (kg)';
+
+        return `
+          <article class="border ${cardBorder} rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                ${headerBadge}
+                <h3 class="text-sm font-bold text-white leading-snug mt-1">${ex.name}</h3>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-semibold text-slate-300">${ex.sets} séries</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-800 text-[11px] font-semibold text-slate-300">${ex.reps}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-blue-500/15 text-[11px] font-semibold text-sky-300">Descanso: ${ex.rest}s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botões rápidos -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="toggleHowTo('${ex.id}')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition active:scale-95">
+                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Como Executar
+              </button>
+              <button type="button" onclick="startRestFromExercise(${ex.rest}, '${ex.name.replace(/'/g, "\\'")}')" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-sky-500/40 text-xs font-bold text-sky-300 flex items-center justify-center gap-1.5 transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Iniciar ${ex.rest}s
+              </button>
+            </div>
+
+            <!-- Acordeão Como Executar -->
+            <div id="howto-${ex.id}" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-3 text-xs space-y-2.5 leading-relaxed">
+              <div><strong class="text-emerald-400">Passo a passo:</strong> <span class="text-slate-300">${ex.how}</span></div>
+              <div><strong class="text-sky-400">Postura:</strong> <span class="text-slate-300">${ex.posture}</span></div>
+              <div><strong class="text-rose-400">Erros a evitar:</strong> <span class="text-slate-300">${ex.errors}</span></div>
+              <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+                <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer ' + ex.name + ' execucao correta shorts')}" target="_blank" rel="noopener noreferrer"
+                  class="w-full py-2.5 px-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 hover:text-red-200 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                  <svg class="w-4 h-4 shrink-0 fill-red-500" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                  Ver vídeo curto no YouTube
+                </a>
+                <p class="text-[10px] text-slate-400 text-center">Dica: toque para abrir demonstração em vídeo no YouTube</p>
+              </div>
+            </div>
+
+            <!-- Cabeçalho das Séries -->
+            <div class="pt-1">
+              <div class="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-500 text-center pb-1">
+                <div class="col-span-2">Série</div>
+                <div class="col-span-4">${loadHeaderLabel}</div>
+                <div class="col-span-4">${repsHeaderLabel}</div>
+                <div class="col-span-2">OK</div>
+              </div>
+              ${setsRows}
+            </div>
+
+            <!-- Nota específica do exercício -->
+            <input type="text" placeholder="Anotação deste exercício..." value="${exDraft.note || ''}"
+              oninput="updateExerciseNote('${ex.id}', this.value)"
+              class="w-full rounded-xl bg-slate-950/70 border border-slate-800 focus:border-sky-500 focus:outline-none px-3 py-2 text-xs text-slate-200 placeholder-slate-500" />
+          </article>
+        `;
+      }).join('');
+
+      updateProgressBar();
+    }
+
+    function toggleHowTo(exId) {
+      const el = document.getElementById(`howto-${exId}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function updateSetField(exId, setIdx, field, value) {
+      const draft = getDraftForDay(state.selectedDay);
+      draft.exercises[exId].sets[setIdx][field] = value;
+      persistState();
+    }
+
+    function toggleSetDone(exId, setIdx, checked) {
+      const draft = getDraftForDay(state.selectedDay);
+      draft.exercises[exId].sets[setIdx].done = checked;
+      persistState();
+      updateProgressBar();
+    }
+
+    function updateExerciseNote(exId, val) {
+      const draft = getDraftForDay(state.selectedDay);
+      draft.exercises[exId].note = val;
+      persistState();
+    }
+
+    function saveDraftSessionNote(val) {
+      const draft = getDraftForDay(state.selectedDay);
+      draft.note = val;
+      persistState();
+    }
+
+    function updateProgressBar() {
+      const w = WORKOUTS[state.selectedDay];
+      const draft = getDraftForDay(state.selectedDay);
+      let total = 0, done = 0;
+      w.exercises.forEach(ex => {
+        draft.exercises[ex.id].sets.forEach(s => {
+          total++;
+          if (s.done) done++;
+        });
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('workout-progress-text').textContent = `${done} de ${total} séries concluídas (${pct}%)`;
+      document.getElementById('workout-progress-bar').style.width = `${pct}%`;
+    }
+
+    function resetCurrentDraft() {
+      delete state.drafts[state.selectedDay];
+      persistState();
+      renderWorkoutTab();
+      showToast('Campos do treino limpos.');
+    }
+
+    function finishAndSaveWorkout() {
+      const w = WORKOUTS[state.selectedDay];
+      const draft = getDraftForDay(state.selectedDay);
+      const savedExercises = w.exercises.map(ex => {
+        const d = draft.exercises[ex.id];
+        return {
+          id: ex.id,
+          name: ex.name,
+          note: d.note || '',
+          sets: d.sets.map(s => ({
+            load: parseFloat(s.load) || 0,
+            reps: parseInt(s.reps, 10) || 0,
+            done: !!s.done
+          }))
+        };
+      });
+
+      const entry = {
+        id: Date.now().toString(),
+        date: new Date().toISOString(),
+        dayKey: state.selectedDay,
+        dayTitle: w.title,
+        week: state.selectedWeek,
+        note: draft.note || '',
+        exercises: savedExercises
+      };
+
+      state.history.unshift(entry);
+      persistState();
+      showToast('Treino salvo no histórico de evolução!');
+    }
+
+    // =========================================================================
+    // ABA 2: CRONÔMETRO + ALERTA SONORO/VIBRATÓRIO
+    // =========================================================================
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const text = formatTime(timer.remaining);
+      document.getElementById('timer-main-display').textContent = text;
+      document.getElementById('float-timer-display').textContent = text;
+      document.getElementById('timer-label-display').textContent = timer.running ? timer.label : (timer.remaining === 0 ? 'Tempo esgotado!' : 'Pausado / Pronto');
+      document.getElementById('float-timer-label').textContent = timer.label;
+
+      const circumference = 615.75;
+      const ratio = timer.total > 0 ? timer.remaining / timer.total : 0;
+      document.getElementById('timer-ring').style.strokeDashoffset = circumference * (1 - ratio);
+
+      const mainBtn = document.getElementById('timer-toggle-btn');
+      mainBtn.textContent = timer.running ? 'Pausar' : 'Iniciar';
+      const floatBtn = document.getElementById('float-toggle-btn');
+      floatBtn.innerHTML = timer.running
+        ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
+        : '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    }
+
+    function startTimerInterval() {
+      clearInterval(timer.intervalId);
+      timer.running = true;
+      timer.intervalId = setInterval(() => {
+        if (timer.remaining > 0) {
+          timer.remaining--;
+          updateTimerUI();
+          if (timer.remaining === 0) {
+            clearInterval(timer.intervalId);
+            timer.running = false;
+            updateTimerUI();
+            triggerTimerAlert();
+          }
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timer.running) {
+        clearInterval(timer.intervalId);
+        timer.running = false;
+        updateTimerUI();
+      } else {
+        if (timer.remaining <= 0) timer.remaining = timer.total || 90;
+        startTimerInterval();
+      }
+    }
+
+    function setTimerPreset(seconds) {
+      clearInterval(timer.intervalId);
+      timer.running = false;
+      timer.total = seconds;
+      timer.remaining = seconds;
+      timer.label = `Descanso ${seconds}s`;
+      updateTimerUI();
+    }
+
+    function startRestFromExercise(seconds, exName) {
+      timer.total = seconds;
+      timer.remaining = seconds;
+      timer.label = exName;
+      document.getElementById('floating-timer').classList.remove('hidden');
+      startTimerInterval();
+    }
+
+    function adjustTimer(delta) {
+      timer.remaining = Math.max(0, timer.remaining + delta);
+      if (timer.remaining > timer.total) timer.total = timer.remaining;
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timer.intervalId);
+      timer.running = false;
+      timer.remaining = timer.total;
+      updateTimerUI();
+    }
+
+    function stopAndHideFloatingTimer() {
+      clearInterval(timer.intervalId);
+      timer.running = false;
+      document.getElementById('floating-timer').classList.add('hidden');
+      updateTimerUI();
+    }
+
+    function toggleSoundSetting(enabled) {
+      state.soundEnabled = enabled;
+      persistState();
+    }
+
+    function triggerTimerAlert() {
+      if (state.soundEnabled) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [0, 0.25, 0.5].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.25, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.18);
+          });
+        } catch (e) {}
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
+      }
+      showToast('Descanso finalizado! Hora da próxima série.');
+    }
+
+    // =========================================================================
+    // ABA 3: EVOLUÇÃO & GRÁFICO SVG
+    // =========================================================================
+    function populateExerciseFilter() {
+      const sel = document.getElementById('exercise-filter');
+      const current = sel.value;
+      const options = [];
+      Object.values(WORKOUTS).forEach(w => {
+        w.exercises.forEach(ex => options.push({ id: ex.id, name: ex.name }));
+      });
+      sel.innerHTML = options.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+      if (current && options.some(o => o.id === current)) sel.value = current;
+    }
+
+    function setChartMetric(metric) {
+      chartMetric = metric;
+      document.getElementById('metric-load-btn').className = metric === 'maxLoad'
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white transition'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('metric-vol-btn').className = metric === 'volume'
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+      renderEvolutionChart();
+    }
+
+    function renderEvolutionChart() {
+      const exId = document.getElementById('exercise-filter').value;
+      const container = document.getElementById('chart-container');
+      const statsEl = document.getElementById('chart-stats');
+
+      // Coleta pontos em ordem cronológica
+      const points = [];
+      [...state.history].reverse().forEach(session => {
+        const found = session.exercises.find(e => e.id === exId);
+        if (found) {
+          let maxLoad = 0;
+          let volume = 0;
+          found.sets.forEach(s => {
+            if (s.load > maxLoad) maxLoad = s.load;
+            volume += (s.load || 0) * (s.reps || 0);
+          });
+          if (maxLoad > 0 || volume > 0) {
+            const d = new Date(session.date);
+            points.push({
+              label: `${d.getDate()}/${d.getMonth() + 1}`,
+              value: chartMetric === 'maxLoad' ? maxLoad : volume
+            });
+          }
+        }
+      });
+
+      if (points.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center px-4">Nenhum registro com carga para este exercício ainda. Finalize um treino na aba Treino.</p>';
+        statsEl.classList.add('hidden');
+        return;
+      }
+
+      const unit = chartMetric === 'maxLoad' ? 'kg' : 'kg·r';
+      const first = points[0].value;
+      const last = points[points.length - 1].value;
+      const diff = last - first;
+      statsEl.classList.remove('hidden');
+      document.getElementById('stat-first').textContent = `${first} ${unit}`;
+      document.getElementById('stat-last').textContent = `${last} ${unit}`;
+      const diffEl = document.getElementById('stat-diff');
+      diffEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ${unit}`;
+      diffEl.className = `text-sm font-bold mt-0.5 ${diff >= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+
+      const width = 340, height = 160, padX = 32, padY = 22;
+      const vals = points.map(p => p.value);
+      const minV = Math.min(...vals) * 0.9;
+      const maxV = Math.max(...vals) * 1.1 || 10;
+      const range = maxV - minV || 1;
+
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? width / 2 : padX + (i / (points.length - 1)) * (width - padX * 2);
+        const y = height - padY - ((p.value - minV) / range) * (height - padY * 2);
+        return { x, y, ...p };
+      });
+
+      const strokeColor = chartMetric === 'maxLoad' ? '#38BDF8' : '#10B981';
+      const polyline = coords.map(c => `${c.x},${c.y}`).join(' ');
+      const dots = coords.map(c => `
+        <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${strokeColor}" stroke="#090D16" stroke-width="2" />
+        <text x="${c.x}" y="${c.y - 9}" fill="#F8FAFC" font-size="9" font-weight="700" text-anchor="middle">${c.value}</text>
+        <text x="${c.x}" y="${height - 5}" fill="#64748B" font-size="8.5" text-anchor="middle">${c.label}</text>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full">
+          <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="#1E293B" stroke-width="1" />
+          ${points.length > 1 ? `<polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyline}" />` : ''}
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById('history-list');
+      document.getElementById('history-count').textContent = `${state.history.length} sessõe${state.history.length === 1 ? '' : 's'}`;
+      if (state.history.length === 0) {
+        list.innerHTML = '<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">Seu histórico está vazio. Ao concluir um treino, toque em <strong class="text-emerald-400">Finalizar e Salvar Treino</strong>.</div>';
+        return;
+      }
+
+      list.innerHTML = state.history.map(s => {
+        const d = new Date(s.date);
+        const dateStr = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const totalVol = s.exercises.reduce((acc, ex) => acc + ex.sets.reduce((a, st) => a + (st.load * st.reps), 0), 0);
+        return `
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-white">${s.dayTitle} <span class="text-sky-400 font-semibold">• S${s.week}</span></h4>
+                <p class="text-[11px] text-slate-400">${dateStr}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-400">${Math.round(totalVol)} kg·vol</span>
+            </div>
+            ${s.note ? `<p class="text-xs text-slate-300 bg-slate-950/70 rounded-lg px-2.5 py-1.5 border border-slate-800">${s.note}</p>` : ''}
+            <div class="flex justify-end">
+              <button onclick="deleteHistoryItem('${s.id}')" class="text-[11px] text-rose-400 hover:underline">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteHistoryItem(id) {
+      state.history = state.history.filter(h => h.id !== id);
+      persistState();
+      renderEvolutionChart();
+      renderHistoryList();
+      showToast('Registro excluído.');
+    }
+
+    // =========================================================================
+    // ABA 4: MEDIDAS & BIOIMPEDÂNCIA
+    // =========================================================================
+    function saveMeasurement(e) {
+      e.preventDefault();
+      const val = id => {
+        const v = document.getElementById(id).value;
+        return v === '' ? null : parseFloat(v);
+      };
+      const entry = {
+        id: Date.now().toString(),
+        date: document.getElementById('bio-date').value || new Date().toISOString().split('T')[0],
+        weight: val('bio-weight'),
+        bf: val('bio-bf'),
+        muscle: val('bio-muscle'),
+        visceral: val('bio-visceral'),
+        tmb: val('bio-tmb'),
+        chest: val('bio-chest'),
+        waist: val('bio-waist'),
+        hip: val('bio-hip'),
+        armR: val('bio-armR'),
+        armL: val('bio-armL'),
+        thighR: val('bio-thighR'),
+        thighL: val('bio-thighL'),
+        calf: val('bio-calf'),
+        notes: document.getElementById('bio-notes').value.trim()
+      };
+      state.measurements.unshift(entry);
+      state.measurements.sort((a, b) => new Date(b.date) - new Date(a.date));
+      persistState();
+      document.getElementById('bio-form').reset();
+      document.getElementById('bio-date').value = new Date().toISOString().split('T')[0];
+      renderMeasurements();
+      showToast('Avaliação salva com sucesso!');
+    }
+
+    function formatDiffBadge(curr, prev, invertGood = false, unit = '') {
+      if (curr == null || prev == null) return '';
+      const d = curr - prev;
+      if (Math.abs(d) < 0.01) return `<span class="text-[10px] text-slate-500 ml-1">=</span>`;
+      const isGood = invertGood ? d < 0 : d > 0;
+      const cls = isGood ? 'text-emerald-400' : 'text-amber-400';
+      return `<span class="text-[10px] font-bold ${cls} ml-1">${d > 0 ? '+' : ''}${d.toFixed(1)}${unit}</span>`;
+    }
+
+    function renderMeasurements() {
+      const container = document.getElementById('bio-compare-section');
+      if (state.measurements.length === 0) {
+        container.innerHTML = '<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">Nenhuma avaliação registrada ainda.</div>';
+        return;
+      }
+
+      container.innerHTML = state.measurements.map((m, idx) => {
+        const prev = state.measurements[idx + 1] || {};
+        const dStr = new Date(m.date + 'T12:00:00').toLocaleDateString('pt-BR');
+        return `
+          <div class="bg-slate-900/80 border ${idx === 0 ? 'border-sky-500/40' : 'border-slate-800'} rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-white">${dStr}</span>
+                ${idx === 0 ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">Mais Recente</span>' : ''}
+              </div>
+              <button onclick="deleteMeasurement('${m.id}')" class="text-[11px] text-rose-400 hover:underline">Excluir</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              ${m.weight != null ? `<div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><span class="text-slate-400 block text-[10px]">Peso</span><strong class="text-white">${m.weight} kg</strong>${formatDiffBadge(m.weight, prev.weight, false, 'kg')}</div>` : ''}
+              ${m.bf != null ? `<div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><span class="text-slate-400 block text-[10px]">Gordura</span><strong class="text-white">${m.bf}%</strong>${formatDiffBadge(m.bf, prev.bf, true, '%')}</div>` : ''}
+              ${m.muscle != null ? `<div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><span class="text-slate-400 block text-[10px]">Massa Muscular</span><strong class="text-white">${m.muscle} kg</strong>${formatDiffBadge(m.muscle, prev.muscle, false, 'kg')}</div>` : ''}
+              ${m.visceral != null ? `<div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><span class="text-slate-400 block text-[10px]">Gord. Visceral</span><strong class="text-white">${m.visceral}</strong>${formatDiffBadge(m.visceral, prev.visceral, true)}</div>` : ''}
+              ${m.tmb != null ? `<div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><span class="text-slate-400 block text-[10px]">TMB</span><strong class="text-white">${m.tmb} kcal</strong>${formatDiffBadge(m.tmb, prev.tmb, false)}</div>` : ''}
+              ${m.waist != null ? `<div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><span class="text-slate-400 block text-[10px]">Cintura</span><strong class="text-white">${m.waist} cm</strong>${formatDiffBadge(m.waist, prev.waist, true, 'cm')}</div>` : ''}
+            </div>
+            ${m.chest || m.hip || m.armR || m.thighR || m.calf ? `
+              <div class="text-[11px] text-slate-400 bg-slate-950/60 rounded-xl p-2.5 border border-slate-800/80 flex flex-wrap gap-x-3 gap-y-1">
+                ${m.chest != null ? `<span>Peito: <strong class="text-slate-200">${m.chest}cm</strong></span>` : ''}
+                ${m.hip != null ? `<span>Quadril: <strong class="text-slate-200">${m.hip}cm</strong></span>` : ''}
+                ${m.armR != null ? `<span>Braço D: <strong class="text-slate-200">${m.armR}cm</strong></span>` : ''}
+                ${m.armL != null ? `<span>Braço E: <strong class="text-slate-200">${m.armL}cm</strong></span>` : ''}
+                ${m.thighR != null ? `<span>Coxa D: <strong class="text-slate-200">${m.thighR}cm</strong></span>` : ''}
+                ${m.thighL != null ? `<span>Coxa E: <strong class="text-slate-200">${m.thighL}cm</strong></span>` : ''}
+                ${m.calf != null ? `<span>Panturrilha: <strong class="text-slate-200">${m.calf}cm</strong></span>` : ''}
+              </div>
+            ` : ''}
+            ${m.notes ? `<p class="text-xs text-slate-300 italic">"${m.notes}"</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteMeasurement(id) {
+      state.measurements = state.measurements.filter(m => m.id !== id);
+      persistState();
+      renderMeasurements();
+      showToast('Avaliação removida.');
+    }
+
+    // =========================================================================
+    // ABA 5: PLANO 8 SEMANAS
+    // =========================================================================
+    function renderPlanWeeks() {
+      const container = document.getElementById('plan-weeks-list');
+      container.innerHTML = WEEKS_PLAN.map(w => {
+        const isCurrent = w.week === state.selectedWeek;
+        const border = w.isDeload ? 'border-amber-500/40 bg-amber-500/5' : (isCurrent ? 'border-sky-500/50 bg-sky-500/5' : 'border-slate-800 bg-slate-900/70');
+        return `
+          <div class="border ${border} rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${w.isDeload ? 'bg-amber-500 text-slate-950' : 'bg-blue-600 text-white'}">S${w.week}</span>
+                <h4 class="text-sm font-bold text-white">${w.focus}</h4>
+              </div>
+              <span class="text-[11px] font-bold ${w.isDeload ? 'text-amber-300' : 'text-emerald-400'}">${w.rir}</span>
+            </div>
+            <p class="text-[11px] font-semibold text-sky-300">Volume: ${w.volume}</p>
+            <p class="text-xs text-slate-300 leading-relaxed">${w.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderWorkoutTab();
+      updateTimerUI();
+      populateExerciseFilter();
+      renderEvolutionChart();
+      renderHistoryList();
+      renderMeasurements();
+      renderPlanWeeks();
+    }
+
+    // =========================================================================
+    // PWA EMBUTIDO (ÍCONES CANVAS, MANIFEST, SERVICE WORKER & PACOTE ZIP)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    let pwaAssetsCache = null;
+
+    function generateIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Fundo escuro arredondado
+      const r = size * 0.22;
+      ctx.fillStyle = '#090D16';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, r);
+      ctx.fill();
+
+      // Gradiente principal
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#2563EB');
+      grad.addColorStop(1, '#10B981');
+
+      // Anel sutil
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = Math.max(4, size * 0.045);
+      ctx.beginPath();
+      ctx.roundRect(size * 0.09, size * 0.09, size * 0.82, size * 0.82, r * 0.8);
+      ctx.stroke();
+
+      // Ícone de barra/halter estilizado
+      ctx.fillStyle = '#F8FAFC';
+      const cy = size * 0.5;
+      const barH = size * 0.08;
+      ctx.fillRect(size * 0.22, cy - barH / 2, size * 0.56, barH);
+
+      ctx.fillStyle = grad;
+      const plateW = size * 0.09;
+      ctx.beginPath();
+      ctx.roundRect(size * 0.26, cy - size * 0.2, plateW, size * 0.4, size * 0.03);
+      ctx.roundRect(size * 0.65, cy - size * 0.2, plateW, size * 0.4, size * 0.03);
+      ctx.fill();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1];
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function getServiceWorkerCode() {
+      return `const CACHE_NAME = 'apexfit-8w-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return res;
+      });
+    })
+  );
+});
+`;
+    }
+
+    function initEmbeddedPWA() {
+      const icon192 = generateIconDataUrl(192);
+      const icon512 = generateIconDataUrl(512);
+      const manifestObj = {
+        name: 'ApexFit 8W — Treino & Bioimpedância',
+        short_name: 'ApexFit 8W',
+        description: 'Treino de hipertrofia 8 semanas, core, cronômetro, evolução de cargas e bioimpedância.',
+        start_url: './index.html',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#090D16',
+        theme_color: '#090D16',
+        lang: 'pt-BR',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const manifestJson = JSON.stringify(manifestObj, null, 2);
+      const manifestBlob = new Blob([manifestJson], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+
+      document.getElementById('pwa-manifest-link').href = manifestUrl;
+      document.getElementById('pwa-apple-icon').href = icon192;
+
+      pwaAssetsCache = { icon192, icon512, manifestJson, swCode: getServiceWorkerCode() };
+
+      const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+      if (isHttp && 'serviceWorker' in navigator) {
+        const swBlob = new Blob([pwaAssetsCache.swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallModalStatus();
+    });
+
+    function updateInstallModalStatus() {
+      const statusEl = document.getElementById('pwa-env-status');
+      const installBtn = document.getElementById('android-install-btn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+
+      if (isStandalone) {
+        statusEl.innerHTML = '<strong class="text-emerald-400">App já instalado:</strong> Você está executando o ApexFit 8W em modo aplicativo.';
+        installBtn.textContent = 'Já instalado no dispositivo';
+        installBtn.disabled = true;
+        installBtn.classList.add('opacity-60');
+      } else if (deferredInstallPrompt) {
+        statusEl.innerHTML = '<strong class="text-emerald-400">Pronto para instalar:</strong> O Android liberou a instalação direta deste aplicativo.';
+        installBtn.disabled = false;
+        installBtn.classList.remove('opacity-60');
+      } else if (isHttp) {
+        statusEl.innerHTML = '<strong class="text-sky-400">Conexão segura ativa:</strong> Se o botão não abrir o prompt automático, toque no menu <strong>⋮</strong> do Chrome e escolha <strong>Instalar aplicativo</strong>.';
+        installBtn.disabled = false;
+        installBtn.classList.remove('opacity-60');
+      } else {
+        statusEl.innerHTML = '<strong class="text-amber-300">Modo arquivo local (file://):</strong> O Android exige um link seguro (HTTPS) para instalar direto. Use o <strong>ZIP</strong> abaixo para publicar em segundos.';
+        installBtn.disabled = false;
+        installBtn.classList.remove('opacity-60');
+      }
+    }
+
+    function openInstallModal() {
+      updateInstallModalStatus();
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    async function triggerAndroidInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        updateInstallModalStatus();
+        if (choice.outcome === 'accepted') {
+          showToast('ApexFit 8W instalado no Android!');
+          closeInstallModal();
+        }
+      } else {
+        showToast('No Chrome do Android, toque em ⋮ → "Instalar aplicativo" ou baixe o ZIP.');
+      }
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadIndividualFile(kind) {
+      if (!pwaAssetsCache) initEmbeddedPWA();
+      if (kind === 'manifest') {
+        triggerBlobDownload(new Blob([pwaAssetsCache.manifestJson], { type: 'application/json' }), 'manifest.json');
+      } else if (kind === 'sw') {
+        triggerBlobDownload(new Blob([pwaAssetsCache.swCode], { type: 'application/javascript' }), 'sw.js');
+      } else if (kind === 'icon192') {
+        triggerBlobDownload(new Blob([dataUrlToUint8Array(pwaAssetsCache.icon192)], { type: 'image/png' }), 'icon-192.png');
+      } else if (kind === 'icon512') {
+        triggerBlobDownload(new Blob([dataUrlToUint8Array(pwaAssetsCache.icon512)], { type: 'image/png' }), 'icon-512.png');
+      }
+      showToast('Download iniciado!');
+    }
+
+    // Gerador minimalista de ZIP sem dependências externas (STORE)
+    function buildSimpleZip(files) {
+      const crcTable = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      const crc32 = (bytes) => {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      };
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      files.forEach(f => {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = f.data instanceof Uint8Array ? f.data : enc.encode(f.data);
+        const crc = crc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    function downloadPackageZip() {
+      try {
+        if (!pwaAssetsCache) initEmbeddedPWA();
+        const manifestForZip = JSON.stringify({
+          name: 'ApexFit 8W — Treino & Bioimpedância',
+          short_name: 'ApexFit 8W',
+          description: 'Treino de hipertrofia 8 semanas, core, cronômetro, evolução de cargas e bioimpedância.',
+          start_url: './index.html',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#090D16',
+          theme_color: '#090D16',
+          lang: 'pt-BR',
+          icons: [
+            { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        }, null, 2);
+
+        const zipBlob = buildSimpleZip([
+          { name: 'index.html', data: document.documentElement.outerHTML },
+          { name: 'manifest.json', data: manifestForZip },
+          { name: 'sw.js', data: pwaAssetsCache.swCode },
+          { name: 'icon-192.png', data: dataUrlToUint8Array(pwaAssetsCache.icon192) },
+          { name: 'icon-512.png', data: dataUrlToUint8Array(pwaAssetsCache.icon512) }
+        ]);
+        triggerBlobDownload(zipBlob, 'apexfit-8w-android-pwa.zip');
+        showToast('Pacote ZIP baixado com sucesso!');
+      } catch (err) {
+        downloadIndividualFile('manifest');
+        downloadIndividualFile('sw');
+        downloadIndividualFile('icon192');
+        downloadIndividualFile('icon512');
+        showToast('ZIP indisponível; arquivos baixados individualmente.');
+      }
+    }
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initEmbeddedPWA();
+      renderAll();
+      switchTab(state.activeTab || 'treino');
+    });
+  </script>
+</body>  
+</html>
